@@ -209,7 +209,7 @@ function fieldHtml(n, c, v) {
   if (en) return `<label class="fld">${L}<select name="${c}">${en.map(o => `<option ${o == v ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`;
   if (LONG.includes(c)) return `<label class="fld">${L}<textarea name="${c}" rows="4">${esc(v)}</textarea></label>`;
   if (c.endsWith('_url')) return `<label class="fld">${L}<input name="${c}" value="${esc(v)}" placeholder="https://… atau unggah berkas"><input type="file" accept="image/*,.pdf" data-up="${c}" data-f="${esc(FOLDER[n] || 'Galeri')}" aria-label="Unggah ${L}"></label>`;
-  return `<label class="fld">${L}<input name="${c}" ${/tanggal/.test(c) ? 'type="date"' : ''} value="${esc(v)}" ${n === 'Pengguna' && c === 'email' && v ? 'readonly' : ''}></label>`;
+  return `<label class="fld">${L}<input name="${c}" ${/tanggal/.test(c) ? 'type="date"' : ''} value="${esc(v)}" ${n === 'Pengguna' && c === 'email' && v ? 'readonly' : ''} ${['judul', 'nama'].includes(c) ? 'required' : ''}></label>`;
 }
 function formHtml(n, rec, key) { return S.A.schema[n].filter(c => c !== 'id' && c !== 'hash').map(c => fieldHtml(n, c, rec[c] == null ? '' : rec[c])).join('') + (n === 'Pengguna' ? `<label class="fld">Kata Sandi${key != null ? ' (kosongkan jika tidak diubah)' : ''}<input name="password" type="password" autocomplete="new-password"></label>` : ''); }
 function form(n, key) {
@@ -254,8 +254,10 @@ function importModal() {
 }
 function compress(file) { return new Promise(res => { if (!/^image\/(jpeg|png|webp)/.test(file.type)) { const r = new FileReader(); r.onload = () => res({ url: r.result, mime: file.type }); return r.readAsDataURL(file); } const im = new Image(); im.onload = () => { const s = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * s; c.height = im.height * s; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res({ url: c.toDataURL('image/jpeg', .8), mime: 'image/jpeg' }); }; im.src = URL.createObjectURL(file); }); }
 function upload(inp) {
-  const f = inp.files[0]; if (!f) return; const t = inp.previousElementSibling; t.disabled = true; toast('Mengunggah…', f.name);
-  compress(f).then(c => run('uploadFile', S.tok, inp.dataset.f, c.url, f.name, c.mime)).then(r => { t.disabled = false; if (!r.success) return toast('Gagal Unggah', r.message, 'err'); t.value = r.data.url; toast('Berhasil', 'Berkas terunggah.'); }).catch(e => { t.disabled = false; toast('Gagal Unggah', e.message, 'err'); });
+  const f = inp.files[0]; if (!f) return; const t = inp.previousElementSibling, sb = $('#mf .btn.gold'); t.disabled = true; toast('Mengunggah…', f.name + ' (mohon tunggu, jangan klik Simpan dulu)');
+  if (sb) { sb.disabled = true; sb.textContent = 'Mengunggah…'; }
+  const done = () => { t.disabled = false; if (sb) { sb.disabled = false; sb.textContent = 'Simpan'; } };
+  compress(f).then(c => run('uploadFile', S.tok, inp.dataset.f, c.url, f.name, c.mime)).then(r => { done(); if (!r.success) return toast('Gagal Unggah', r.message, 'err'); t.value = r.data.url; toast('Berhasil', 'Berkas terunggah. Sekarang klik Simpan.'); }).catch(e => { done(); toast('Gagal Unggah', e.message, 'err'); });
 }
 function logout() { if (S.tok) run('logout', S.tok).catch(() => {}); S.tok = null; S.A = null; S.user = null; $('#adm').hidden = true; $('#pub').hidden = false; go('home'); }
 
