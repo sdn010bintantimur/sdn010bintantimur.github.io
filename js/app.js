@@ -47,6 +47,7 @@ const NAV = [['home', 'Beranda'], ['profil', 'Profil'], ['Akademik', [['guru', '
 const GROUP = { guru: 'Akademik', siswa: 'Akademik', alumni: 'Akademik', prestasi: 'Akademik', ekskul: 'Kegiatan', fasilitas: 'Kegiatan', galeri: 'Kegiatan', berita: 'Informasi', bd: 'Informasi', dokumen: 'Informasi', pengaduan: 'kontak' };
 function go(p, arg, fromHash) {
   if (!V[p] || !S.d) return;
+  const sk = $('#view > .sk'); if (sk) sk.remove(); // hapus kerangka pemuatan awal
   S.page = p; S.arg = arg || null;
   if (!fromHash) { const h = '#' + p + (arg ? '/' + encodeURIComponent(arg) : ''); if (location.hash !== h) history.pushState(null, '', h); }
   const key = p + (arg || '');
