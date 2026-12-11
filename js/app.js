@@ -137,6 +137,9 @@ const AFTER = {
   prestasi: () => { const ys = uniq(S.d.prestasi, 'tahun'), lv = ['Sekolah', 'Kecamatan', 'Kabupaten', 'Provinsi', 'Nasional'], col = ['#94a3b8', '#be185d', NAVY, BLUE, GOLD]; chart('c-prestasi', { type: 'bar', data: { labels: ys, datasets: lv.map((l, i) => ({ label: l, backgroundColor: col[i], data: ys.map(y => S.d.prestasi.filter(p => String(p.tahun) === String(y) && p.tingkat === l).length) })) }, options: { scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } } } }); }
 };
 
+/* Bangunkan backend saat halaman login dibuka, agar tidak lambat saat tombol Masuk ditekan */
+AFTER.login = () => { fetch(GAS_URL + '?action=getStat').catch(() => {}); };
+
 /* ===== Pengaduan & login ===== */
 function sendPengaduan(f) {
   const v = Object.fromEntries(new FormData(f)), E = {};
@@ -158,8 +161,7 @@ function doLogin(f) {
   run('login', v.email, v.pw).then(r => {
     b.disabled = false; b.textContent = 'Masuk';
     if (!r.success) { $('#lerr').textContent = r.message; return; }
-    S.tok = r.data.token; S.user = r.data.user; f.reset();
-    run('adminBootstrap', S.tok).then(a => { if (!a.success) return toast('Gagal', a.message, 'err'); S.A = a.data; admEnter(); });
+    S.tok = r.data.token; S.user = r.data.user; S.A = r.data.boot; f.reset(); admEnter(); // data panel ikut dalam 1 panggilan
   }).catch(e => { b.disabled = false; b.textContent = 'Masuk'; $('#lerr').textContent = 'Koneksi gagal: ' + e.message; });
 }
 
