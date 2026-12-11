@@ -3,7 +3,7 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /* Klien API GAS-PRO-API: GET untuk data publik, POST text/plain (anti-preflight CORS) untuk aksi lain */
-const ARGS = { ping: ['token'], submitPengaduan: ['f'], login: ['email', 'pw'], logout: ['token'], adminBootstrap: ['token'], adminSave: ['token', 'sheet', 'rec'], adminDelete: ['token', 'sheet', 'key'], importSiswa: ['token', 'rows'], uploadFile: ['token', 'folder', 'dataUrl', 'name', 'mime'] };
+const ARGS = { ping: ['token'], submitPengaduan: ['f'], cekPengaduan: ['ref', 'kontak'], login: ['email', 'pw'], logout: ['token'], adminBootstrap: ['token'], adminSave: ['token', 'sheet', 'rec'], adminDelete: ['token', 'sheet', 'key'], importSiswa: ['token', 'rows'], uploadFile: ['token', 'folder', 'dataUrl', 'name', 'mime'] };
 const parse = r => r.text().then(t => { try { return JSON.parse(t); } catch (e) { throw new Error('Respons server tidak valid. Periksa GAS_URL & deployment.'); } });
 function run(fn, ...a) {
   if (fn === 'getPublic') return fetch(GAS_URL + '?action=getPublic').then(parse).then(r => { if (!r.success) throw new Error(r.message); return r.data; });
@@ -44,7 +44,7 @@ try { setTheme(localStorage.getItem('simas_theme') || 'light'); } catch (e) {}
 
 /* ===== Router SPA (0 ms, tanpa google.script.run) ===== */
 const NAV = [['home', 'Beranda'], ['profil', 'Profil'], ['Akademik', [['guru', 'Guru & Staf'], ['siswa', 'Data Siswa'], ['alumni', 'Alumni'], ['prestasi', 'Prestasi']]], ['Kegiatan', [['ekskul', 'Ekstrakurikuler'], ['fasilitas', 'Fasilitas'], ['galeri', 'Galeri']]], ['Informasi', [['berita', 'Berita'], ['dokumen', 'Dokumen']]], ['kontak', 'Kontak']];
-const GROUP = { guru: 'Akademik', siswa: 'Akademik', alumni: 'Akademik', prestasi: 'Akademik', ekskul: 'Kegiatan', fasilitas: 'Kegiatan', galeri: 'Kegiatan', berita: 'Informasi', bd: 'Informasi', dokumen: 'Informasi', pengaduan: 'kontak' };
+const GROUP = { cek: 'kontak', guru: 'Akademik', siswa: 'Akademik', alumni: 'Akademik', prestasi: 'Akademik', ekskul: 'Kegiatan', fasilitas: 'Kegiatan', galeri: 'Kegiatan', berita: 'Informasi', bd: 'Informasi', dokumen: 'Informasi', pengaduan: 'kontak' };
 function go(p, arg, fromHash) {
   if (!V[p] || !S.d) return;
   const sk = $('#view > .sk'); if (sk) sk.remove(); // hapus kerangka pemuatan awal
@@ -72,7 +72,7 @@ function chrome() {
   <ul class="menu" id="menu">${NAV.map(n => Array.isArray(n[1]) ? `<li><a href="#" data-grp="${n[0]}">${n[0]}</a><div class="dd">${n[1].map(c => `<a href="#" data-go="${c[0]}">${c[1]}</a>`).join('')}</div></li>` : `<li><a href="#" data-go="${n[0]}">${n[1]}</a></li>`).join('')}</ul>
   <a class="btn gold" href="#" data-go="spmb">SPMB</a></div></nav>`;
   $('#foot').innerHTML = `<div class="wrap g4" style="padding-bottom:1rem"><div><h3>${esc(p.nama_sekolah)}</h3><p class="sm">${esc(p.alamat)}</p></div>
-  <div><h3>Tautan Cepat</h3>${[['home', 'Beranda'], ['profil', 'Profil'], ['guru', 'Akademik'], ['berita', 'Informasi'], ['kontak', 'Kontak'], ['spmb', 'SPMB']].map(l => `<a href="#" data-go="${l[0]}">${l[1]}</a>`).join('')}</div>
+  <div><h3>Tautan Cepat</h3>${[['home', 'Beranda'], ['profil', 'Profil'], ['guru', 'Akademik'], ['berita', 'Informasi'], ['kontak', 'Kontak'], ['cek', 'Cek Status Pengaduan'], ['spmb', 'SPMB']].map(l => `<a href="#" data-go="${l[0]}">${l[1]}</a>`).join('')}</div>
   <div><h3>Hubungi Kami</h3><p class="sm">${esc(p.kontak)}<br>${esc(p.email)}<br>${esc(p.jam_layanan)}</p></div>
   <div><h3>Penghitung Pengunjung</h3><div class="vc"><div><span>Hari Ini</span><b>${fmtN(st.hari)}</b></div><div><span>Kemarin</span><b>${fmtN(st.kemarin)}</b></div><div><span>Bulan Ini</span><b>${fmtN(st.bulan)}</b></div><div><span>Total Kunjungan</span><b>${fmtN(st.total)}</b></div></div></div></div>
   <div class="copy wrap"><span>Powered by : @rajaemi</span><span>Sistem Informasi dan Manajemen Sekolah (SIMAS)</span></div>`;
@@ -129,7 +129,8 @@ V.kontak = () => { const p = S.d.profil; return page('Layanan Kontak & Pengaduan
   <label class="fld">Pesan<textarea name="pesan" rows="5" placeholder="Tuliskan detail pengaduan, saran, atau pertanyaan Anda…"></textarea><span class="err" data-e="pesan"></span></label>
   <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><label class="chk"><input type="checkbox" name="human"> Saya bukan robot</label><span class="err" data-e="human"></span>
   <button class="btn gold block" id="pbtn">Kirim Pesan</button></form><div id="pres"></div></div>
-  <div class="stack"><div class="card"><h3>Informasi Kontak Resmi</h3><p class="sm">${esc(p.alamat)}<br>${esc(p.kontak)}<br>${esc(p.email)}<br>${esc(p.jam_layanan)}</p></div><div class="card"><h3>Peta Lokasi</h3>${mapEl(p.peta_url)}</div></div></div>`); };
+  <div class="stack"><div class="card"><h3>Informasi Kontak Resmi</h3><p class="sm">${esc(p.alamat)}<br>${esc(p.kontak)}<br>${esc(p.email)}<br>${esc(p.jam_layanan)}</p></div><div class="card"><h3>Sudah mengirim pengaduan?</h3><p class="sm mut">Lihat status dan tanggapan sekolah dengan nomor referensi Anda.</p><a class="btn out" href="#" data-go="cek">Cek Status Pengaduan</a></div><div class="card"><h3>Peta Lokasi</h3>${mapEl(p.peta_url)}</div></div></div>`); };
+V.cek = () => page('Cek Status Pengaduan', 'Cek Status', 'Masukkan nomor referensi dan telepon atau email yang Anda tulis saat mengirim pengaduan.', `<form id="cf" class="card" style="max-width:520px" novalidate><label class="fld">Nomor Referensi<input name="ref" placeholder="PGD-0001" autocomplete="off"><span class="err" data-e="ref"></span></label><label class="fld">Telepon / Email saat mengirim<input name="kontak" placeholder="0812xxxx / email@contoh.com" autocomplete="off"><span class="err" data-e="kontak"></span></label><button class="btn navy block" id="cbtn">Cek Status</button></form><div id="cres" style="max-width:520px" aria-live="polite"></div>`);
 V.login = () => page('Login Admin', 'Login', 'Masuk ke Panel Admin SIMAS dengan email terdaftar.', `<form id="lf" class="card" style="max-width:420px"><label class="fld">Email<input name="email" type="email" autocomplete="username" required></label><label class="fld">Kata Sandi<input name="pw" type="password" autocomplete="current-password" required></label><span class="err" id="lerr"></span><button class="btn navy block" id="lbtn">Masuk</button></form>`);
 
 const AFTER = {
@@ -153,8 +154,22 @@ function sendPengaduan(f) {
   run('submitPengaduan', v).then(r => {
     b.disabled = false; b.textContent = 'Kirim Pesan';
     if (!r.success) return toast('Gagal Mengirim Pengaduan', r.message, 'err');
-    f.reset(); $('#pres').innerHTML = `<div class="card okbox"><h3>Pengaduan Berhasil Dikirim</h3><p>Nomor Referensi: <b style="color:var(--blue)">#${esc(r.data.ref)}</b></p><p class="sm mut">Tim sekolah akan menghubungi Anda dalam 1–2 hari kerja.</p></div>`;
+    f.reset(); $('#pres').innerHTML = `<div class="card okbox"><h3>Pengaduan Berhasil Dikirim</h3><p>Nomor Referensi: <b style="color:var(--blue)">#${esc(r.data.ref)}</b></p><p class="sm mut">Simpan nomor ini. Status dan tanggapan sekolah dapat dilihat di <a href="#" data-go="cek">Cek Status Pengaduan</a> dengan memasukkan nomor referensi dan kontak Anda.</p></div>`;
   }).catch(e => { b.disabled = false; b.textContent = 'Kirim Pesan'; toast('Koneksi gagal', e.message, 'err'); });
+}
+function cekStatus(f) {
+  const v = Object.fromEntries(new FormData(f)), E = {};
+  if (!/^PGD-\d{4,}$/i.test((v.ref || '').trim())) E.ref = 'Tulis nomor seperti PGD-0001.';
+  if (!v.kontak || v.kontak.trim().length < 5) E.kontak = 'Isi telepon atau email yang Anda tulis saat mengirim.';
+  $$('[data-e]', f).forEach(e => e.textContent = E[e.dataset.e] || '');
+  if (Object.keys(E).length) return;
+  const b = $('#cbtn'), out = h => $('#cres').innerHTML = h; b.disabled = true; b.textContent = 'Memeriksa…';
+  run('cekPengaduan', v.ref, v.kontak).then(r => {
+    b.disabled = false; b.textContent = 'Cek Status';
+    if (!r.success) return out(`<div class="card" style="margin-top:1rem;border-left:4px solid var(--er)"><b>${esc(r.message)}</b></div>`);
+    const d = r.data;
+    out(`<div class="card okbox"><h3>${esc(d.id)} ${bdg(d.status)}</h3><p class="sm mut">Dikirim ${fmtD(d.tanggal)} • Kategori ${esc(d.kategori)}</p><h3>Tanggapan Sekolah</h3><p style="white-space:pre-line">${d.tanggapan ? esc(d.tanggapan) : 'Belum ada tanggapan. Pengaduan Anda sudah kami terima dan sedang ditindaklanjuti.'}</p></div>`);
+  }).catch(e => { b.disabled = false; b.textContent = 'Cek Status'; toast('Koneksi gagal', e.message, 'err'); });
 }
 function doLogin(f) {
   const v = Object.fromEntries(new FormData(f)), b = $('#lbtn'); b.disabled = true; b.textContent = 'Memeriksa…';
@@ -168,7 +183,7 @@ function doLogin(f) {
 /* ===== Panel Admin (semua data di memori → pindah menu 0 ms) ===== */
 const MENU = [['dash', 'Dasbor', 'layout-dashboard'], ['Profil', 'Profil Sekolah', 'school'], ['Berita', 'Berita & Artikel', 'newspaper'], ['Pengumuman', 'Pengumuman', 'megaphone'], ['Agenda', 'Agenda', 'calendar'], ['Prestasi', 'Prestasi', 'trophy'], ['Ekstrakurikuler', 'Ekstrakurikuler', 'volleyball'], ['Fasilitas', 'Fasilitas', 'building-2'], ['GuruStaf', 'Data Guru', 'contact'], ['DataSiswa', 'Data Siswa', 'users'], ['Alumni', 'Alumni', 'graduation-cap'], ['Galeri', 'Galeri', 'images'], ['Dokumen', 'Dokumen', 'file-text'], ['SPMB', 'Tautan SPMB', 'link'], ['Pengaduan', 'Pengaduan', 'message-square-warning'], ['Statistik', 'Laporan Pengunjung', 'bar-chart-3'], ['Pengguna', 'Pengguna & Peran', 'user-cog'], ['LogAktivitas', 'Log Aktivitas', 'history']];
 const LBL = {}; MENU.forEach(m => LBL[m[0]] = m[1]);
-const LONG = ['isi', 'sejarah', 'misi', 'visi', 'pesan', 'ringkasan', 'deskripsi', 'keterangan'];
+const LONG = ['tanggapan', 'isi', 'sejarah', 'misi', 'visi', 'pesan', 'ringkasan', 'deskripsi', 'keterangan'];
 const ENUM = { 'Berita.status': ['Tayang', 'Draf'], status_tayang: ['Tayang', 'Draf'], 'Pengaduan.status': ['Baru', 'Diproses', 'Selesai'], 'DataSiswa.status_aktif': ['Aktif', 'Lulus', 'Pindah'], 'Pengguna.status_aktif': ['Aktif', 'Nonaktif'], tampil_publik: ['Ya', 'Tidak'], izin_tampil: ['Ya', 'Tidak'], peran: ['Admin', 'Guru', 'Dinas'], jenis_kelamin: ['Laki-laki', 'Perempuan'], tingkat: ['Sekolah', 'Kecamatan', 'Kabupaten', 'Provinsi', 'Nasional'], kondisi: ['Baik', 'Cukup', 'Perlu Perbaikan'], target: ['Umum', 'Siswa', 'Orang Tua', 'Guru'] };
 const FOLDER = { Berita: 'Foto Berita', Galeri: 'Galeri', GuruStaf: 'Foto Guru', Fasilitas: 'Fasilitas', Prestasi: 'Prestasi', Dokumen: 'Dokumen Publik', Alumni: 'Alumni' };
 const lbl = c => c.replace(/_/g, ' ').replace(/\b\w/g, x => x.toUpperCase());
@@ -213,7 +228,19 @@ function fieldHtml(n, c, v) {
   if (c.endsWith('_url')) return `<label class="fld">${L}<input name="${c}" value="${esc(v)}" placeholder="https://… atau unggah berkas"><input type="file" accept="image/*,.pdf" data-up="${c}" data-f="${esc(FOLDER[n] || 'Galeri')}" aria-label="Unggah ${L}"></label>`;
   return `<label class="fld">${L}<input name="${c}" ${/tanggal/.test(c) ? 'type="date"' : ''} value="${esc(v)}" ${n === 'Pengguna' && c === 'email' && v ? 'readonly' : ''} ${['judul', 'nama'].includes(c) ? 'required' : ''}></label>`;
 }
-function formHtml(n, rec, key) { return S.A.schema[n].filter(c => c !== 'id' && c !== 'hash').map(c => fieldHtml(n, c, rec[c] == null ? '' : rec[c])).join('') + (n === 'Pengguna' ? `<label class="fld">Kata Sandi${key != null ? ' (kosongkan jika tidak diubah)' : ''}<input name="password" type="password" autocomplete="new-password"></label>` : ''); }
+const waBox = key => `<div class="card insight" style="margin-bottom:1rem"><b>Balas pengirim</b><p class="sm" style="margin:.3rem 0 .6rem">Tulis <b>Tanggapan</b> di atas, lalu kirim lewat tombol ini (WhatsApp bila kontak berupa nomor, Email bila berupa alamat email). Tanggapan juga dapat dibaca pengirim di halaman Cek Status Pengaduan, jadi jangan menulis data pribadi. Setelah itu klik <b>Simpan</b>.</p><button type="button" class="btn out" data-wa="${esc(key)}">Balas via WhatsApp / Email</button></div>`;
+function waReply(key) {
+  const rec = S.A.data.Pengaduan.find(r => String(r.id) === String(key)), f = $('#mf'); if (!rec || !f) return;
+  const t = (f.elements.tanggapan.value || '').trim(), k = String(f.elements.kontak.value || rec.kontak || '').trim();
+  if (!t) return toast('Tanggapan masih kosong', 'Tulis tanggapan terlebih dahulu.', 'err');
+  const site = location.origin + location.pathname, nm = (S.d && S.d.profil && S.d.profil.nama_sekolah) || 'sekolah';
+  const msg = `Yth. ${rec.nama},\n\nTerkait pengaduan ${rec.id} kepada ${nm}:\n\n${t}\n\nStatus pengaduan juga dapat dicek di ${site} (menu Cek Status Pengaduan, nomor ${rec.id}).\n\nTerima kasih.`;
+  if (k.indexOf('@') > -1) { location.href = 'mailto:' + k + '?subject=' + encodeURIComponent('Tanggapan pengaduan ' + rec.id) + '&body=' + encodeURIComponent(msg); return; }
+  let d = k.replace(/\D/g, ''); if (d.indexOf('0') === 0) d = '62' + d.slice(1); else if (d.indexOf('8') === 0) d = '62' + d;
+  if (d.length < 10) return toast('Nomor tidak valid', 'Kontak pengirim bukan nomor telepon atau email yang valid.', 'err');
+  window.open('https://wa.me/' + d + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+}
+function formHtml(n, rec, key) { return S.A.schema[n].filter(c => c !== 'id' && c !== 'hash').map(c => fieldHtml(n, c, rec[c] == null ? '' : rec[c])).join('') + (n === 'Pengguna' ? `<label class="fld">Kata Sandi${key != null ? ' (kosongkan jika tidak diubah)' : ''}<input name="password" type="password" autocomplete="new-password"></label>` : '') + (n === 'Pengaduan' && key != null ? waBox(key) : ''); }
 function form(n, key) {
   const k = S.A.schema[n][0], rec = key != null ? S.A.data[n].find(r => String(r[k]) === String(key)) || {} : {};
   modal((key != null ? 'Ubah ' : 'Tambah ') + LBL[n], `<form id="mf">${formHtml(n, rec, key)}<div class="row end"><button type="button" class="btn out" data-close>Batal</button><button class="btn gold">Simpan</button></div></form>`);
@@ -286,8 +313,9 @@ document.addEventListener('click', e => {
   if ((x = c('[data-pg]'))) { T.pg = +x.dataset.pg; return table(S.av), icons(); }
   if (c('[data-exp]')) return csv(S.av, S.A.data[S.av], shown(S.av));
   if (c('[data-imp]')) return importModal();
+  if ((x = c('[data-wa]'))) return waReply(x.dataset.wa);
 });
-document.addEventListener('submit', e => { e.preventDefault(); const f = e.target; if (f.id === 'pf') sendPengaduan(f); else if (f.id === 'lf') doLogin(f); });
+document.addEventListener('submit', e => { e.preventDefault(); const f = e.target; if (f.id === 'pf') sendPengaduan(f); else if (f.id === 'lf') doLogin(f); else if (f.id === 'cf') cekStatus(f); });
 document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.up) upload(e.target); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
 let tm; document.addEventListener('input', e => {
