@@ -90,12 +90,19 @@ const prCard = p => `<article class="card pc">${img(p.foto_url, p.judul, 'cap')}
 const mapEl = u => u && /\/embed/.test(u) ? `<iframe src="${esc(u)}" title="Peta lokasi" loading="lazy" style="border:0;width:100%;height:260px;border-radius:12px"></iframe>` : `<div class="ph" style="height:200px"><i data-lucide="map"></i></div>`;
 
 /* ===== Halaman publik ===== */
+const sambutan = p => {
+  if (!p.sambutan) return '';
+  const long = String(p.sambutan).length > 650;
+  return `<section class="sec wrap"><div class="sbt"><div class="foto">${img(p.foto_kepsek_url, 'Foto ' + (p.kepala_sekolah || 'Kepala Sekolah'))}</div><div><span class="eb">Selamat Datang</span><h2>Sambutan Kepala Sekolah</h2><i class="ul"></i><div class="txt${long ? '' : ' open'}" id="sbt">${esc(p.sambutan)}</div>${long ? '<button type="button" class="btn out" data-more style="margin-top:.75rem">Baca selengkapnya</button>' : ''}${p.kepala_sekolah ? `<p class="nm">${esc(p.kepala_sekolah)}</p>` : ''}<p class="mut sm" style="margin:0">Kepala ${esc(p.nama_sekolah)}</p></div></div></section>`;
+};
 V.home = () => {
+  const hf = ((S.d.galeri.find(x => x.foto_url) || S.d.fasilitas.find(x => x.foto_url)) || {}).foto_url;
   const d = S.d, p = d.profil, tot = d.ringkasan.reduce((a, r) => a + r.total, 0);
   const feat = [['users', 'Guru Berpengalaman'], ['shield-check', 'Lingkungan Aman'], ['trophy', 'Prestasi Membanggakan'], ['building-2', 'Fasilitas Lengkap'], ['heart-handshake', 'Pendidikan Karakter']];
   const spmb = d.spmb[0];
-  return `<section class="hero"><div class="wrap hg"><div><span class="pill">Website Resmi ${esc(p.nama_sekolah)}</span><h1>Menumbuhkan Generasi <em>Cerdas</em>, <em>Berkarakter</em>, dan <em>Berprestasi</em></h1><p class="lead">${esc(p.visi)}</p><div class="row" style="margin-top:1.25rem"><a class="btn gold" href="#" data-go="spmb">Info SPMB</a><a class="btn out" href="#" data-go="profil">Jelajahi Sekolah</a></div></div>${img((d.galeri[0] || d.fasilitas[0] || {}).foto_url, 'Kegiatan sekolah', 'hero-img')}</div></section>
+  return `<section class="hero2">${hf ? `<img class="hbg" src="${esc(hf)}" alt="Kegiatan ${esc(p.nama_sekolah)}" fetchpriority="high">` : ''}<div class="wrap"><div class="hcopy"><span class="pill">Website Resmi ${esc(p.nama_sekolah)}</span><h1>Menumbuhkan Generasi <em>Cerdas</em>, <em>Berkarakter</em>, dan <em>Berprestasi</em></h1><i class="bar"></i><p class="lead">${esc(p.visi)}</p><div class="row" style="margin-top:1.25rem"><a class="btn gold" href="#" data-go="spmb">Info SPMB</a><a class="btn out" href="#" data-go="profil">Jelajahi Sekolah</a></div></div></div></section>
   <div class="wrap"><div class="card feat">${feat.map(f => `<div><i data-lucide="${f[0]}"></i><br>${f[1]}</div>`).join('')}</div></div>
+  ${sambutan(p)}
   <section class="sec wrap g2" style="align-items:center"><div class="stack"><span class="mut sm" style="letter-spacing:.1em;color:var(--blue)">TENTANG SEKOLAH</span><h2>Belajar, Bertumbuh, dan Berkarya</h2><p class="lead">${esc((p.sejarah || '').slice(0, 260))}</p><a class="btn gold" href="#" data-go="profil">Selengkapnya</a></div>
   <div class="stack"><div class="card"><h3>Visi</h3><p class="sm mut">${esc(p.visi)}</p></div><div class="card"><h3>Misi</h3><p class="sm mut">${esc((p.misi || '').split('\n').slice(0, 3).join(' '))}</p></div><div class="card"><h3>Nilai</h3><p class="sm mut">Integritas, Gotong Royong, Kreativitas, dan Peduli Lingkungan.</p></div></div></section>
   <section class="wrap">${head('Ekstrakurikuler', 'ekskul')}<div class="g5">${d.ekskul.slice(0, 5).map((e, i) => `<div class="chip ${PS[i % 4]}"><i data-lucide="sparkles"></i>${esc(e.nama)}</div>`).join('')}</div><div style="height:2rem"></div>${head('Fasilitas Sekolah', 'fasilitas')}<div class="g5">${d.fasilitas.slice(0, 5).map((e, i) => `<div class="chip ${PS[i % 4]}"><i data-lucide="building"></i>${esc(e.nama)}</div>`).join('')}</div></section>
@@ -183,10 +190,11 @@ function doLogin(f) {
 /* ===== Panel Admin (semua data di memori → pindah menu 0 ms) ===== */
 const MENU = [['dash', 'Dasbor', 'layout-dashboard'], ['Profil', 'Profil Sekolah', 'school'], ['Berita', 'Berita & Artikel', 'newspaper'], ['Pengumuman', 'Pengumuman', 'megaphone'], ['Agenda', 'Agenda', 'calendar'], ['Prestasi', 'Prestasi', 'trophy'], ['Ekstrakurikuler', 'Ekstrakurikuler', 'volleyball'], ['Fasilitas', 'Fasilitas', 'building-2'], ['GuruStaf', 'Data Guru', 'contact'], ['DataSiswa', 'Data Siswa', 'users'], ['Alumni', 'Alumni', 'graduation-cap'], ['Galeri', 'Galeri', 'images'], ['Dokumen', 'Dokumen', 'file-text'], ['SPMB', 'Tautan SPMB', 'link'], ['Pengaduan', 'Pengaduan', 'message-square-warning'], ['Statistik', 'Laporan Pengunjung', 'bar-chart-3'], ['Pengguna', 'Pengguna & Peran', 'user-cog'], ['LogAktivitas', 'Log Aktivitas', 'history']];
 const LBL = {}; MENU.forEach(m => LBL[m[0]] = m[1]);
-const LONG = ['tanggapan', 'isi', 'sejarah', 'misi', 'visi', 'pesan', 'ringkasan', 'deskripsi', 'keterangan'];
+const LONG = ['sambutan', 'tanggapan', 'isi', 'sejarah', 'misi', 'visi', 'pesan', 'ringkasan', 'deskripsi', 'keterangan'];
 const ENUM = { 'Berita.status': ['Tayang', 'Draf'], status_tayang: ['Tayang', 'Draf'], 'Pengaduan.status': ['Baru', 'Diproses', 'Selesai'], 'DataSiswa.status_aktif': ['Aktif', 'Lulus', 'Pindah'], 'Pengguna.status_aktif': ['Aktif', 'Nonaktif'], tampil_publik: ['Ya', 'Tidak'], izin_tampil: ['Ya', 'Tidak'], peran: ['Admin', 'Guru', 'Dinas'], jenis_kelamin: ['Laki-laki', 'Perempuan'], tingkat: ['Sekolah', 'Kecamatan', 'Kabupaten', 'Provinsi', 'Nasional'], kondisi: ['Baik', 'Cukup', 'Perlu Perbaikan'], target: ['Umum', 'Siswa', 'Orang Tua', 'Guru'] };
 const FOLDER = { Berita: 'Foto Berita', Galeri: 'Galeri', GuruStaf: 'Foto Guru', Fasilitas: 'Fasilitas', Prestasi: 'Prestasi', Dokumen: 'Dokumen Publik', Alumni: 'Alumni' };
-const lbl = c => c.replace(/_/g, ' ').replace(/\b\w/g, x => x.toUpperCase());
+const LBLX = { kepala_sekolah: 'Nama Kepala Sekolah', foto_kepsek_url: 'Foto Kepala Sekolah', sambutan: 'Sambutan Kepala Sekolah', logo_url: 'Logo Sekolah', peta_url: 'Peta (URL sematan Google Maps)', npsn: 'NPSN' };
+const lbl = c => LBLX[c] || c.replace(/_/g, ' ').replace(/\b\w/g, x => x.toUpperCase());
 function admEnter() {
   $('#pub').hidden = true; $('#adm').hidden = false; $('#who').textContent = S.user.nama + ' • ' + S.user.peran;
   $('#side').innerHTML = `<div class="sb"><span class="logo">${LOGO}</span><div><b>SIMAS</b><small>SDN 010 Bintan Timur</small></div></div><nav>${MENU.filter(m => m[0] === 'dash' || S.A.data[m[0]]).map(m => `<a href="#" data-a="${m[0]}"><i data-lucide="${m[2]}"></i>${m[1]}</a>`).join('')}</nav><div class="sf"><a href="#" data-pubview><i data-lucide="globe"></i>Lihat Website Publik</a><a href="#" data-logout><i data-lucide="log-out"></i>Keluar</a></div>`;
@@ -281,7 +289,7 @@ function importModal() {
   $('#csvf').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { rows = r.result.split(/\r?\n/).filter(Boolean).slice(1).map(l => l.split(/[,;]/).map(x => x.replace(/^"|"$/g, '').trim())); $('#csvp').textContent = rows.length + ' baris siap diimpor.'; $('#csvgo').disabled = !rows.length; }; r.readAsText(f); };
   $('#csvgo').onclick = () => { $('#csvgo').disabled = true; run('importSiswa', S.tok, rows).then(r => { if (!r.success) return toast('Gagal Impor', r.message, 'err'); S.A.data.DataSiswa.unshift(...r.data); closeModal(); admRender(); toast('Impor Berhasil', r.message); }).catch(e => toast('Gagal Impor', e.message, 'err')); };
 }
-function compress(file) { return new Promise(res => { if (!/^image\/(jpeg|png|webp)/.test(file.type)) { const r = new FileReader(); r.onload = () => res({ url: r.result, mime: file.type }); return r.readAsDataURL(file); } const im = new Image(); im.onload = () => { const s = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * s; c.height = im.height * s; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res({ url: c.toDataURL('image/jpeg', .8), mime: 'image/jpeg' }); }; im.src = URL.createObjectURL(file); }); }
+function compress(file) { return new Promise(res => { if (!/^image\/(jpeg|png|webp)/.test(file.type)) { const r = new FileReader(); r.onload = () => res({ url: r.result, mime: file.type }); return r.readAsDataURL(file); } const im = new Image(); im.onload = () => { const s = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * s; c.height = im.height * s; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res({ url: c.toDataURL('image/jpeg', .8), mime: 'image/jpeg' }); }; im.src = URL.createObjectURL(file); }); }
 function upload(inp) {
   const f = inp.files[0]; if (!f) return; const t = inp.previousElementSibling, sb = $('#mf .btn.gold'); t.disabled = true; toast('Mengunggah…', f.name + ' (mohon tunggu, jangan klik Simpan dulu)');
   if (sb) { sb.disabled = true; sb.textContent = 'Mengunggah…'; }
@@ -313,6 +321,7 @@ document.addEventListener('click', e => {
   if ((x = c('[data-pg]'))) { T.pg = +x.dataset.pg; return table(S.av), icons(); }
   if (c('[data-exp]')) return csv(S.av, S.A.data[S.av], shown(S.av));
   if (c('[data-imp]')) return importModal();
+  if ((x = c('[data-more]'))) { const s = $('#sbt'); s.classList.toggle('open'); x.textContent = s.classList.contains('open') ? 'Tutup' : 'Baca selengkapnya'; return; }
   if ((x = c('[data-wa]'))) return waReply(x.dataset.wa);
 });
 document.addEventListener('submit', e => { e.preventDefault(); const f = e.target; if (f.id === 'pf') sendPengaduan(f); else if (f.id === 'lf') doLogin(f); else if (f.id === 'cf') cekStatus(f); });
