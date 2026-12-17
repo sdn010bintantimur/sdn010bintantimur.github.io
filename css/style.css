@@ -111,3 +111,19 @@ canvas{max-width:100%}.cv{position:relative;height:260px}
 .sbt .txt:not(.open)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4em;background:linear-gradient(180deg,rgba(var(--surf-rgb),0),var(--head))}
 .sbt .txt.open{max-height:none}.sbt .nm{font:700 18px Inter,sans-serif;margin:1.1rem 0 0}
 .feat{z-index:3}
+/* Guru & Staf: tab kategori, kartu foto besar, karusel berjalan */
+.tabs{display:flex;gap:.5rem;overflow-x:auto;scrollbar-width:none;padding:.25rem}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;min-height:44px;padding:0 1.1rem;border-radius:10px;border:0;background:transparent;color:var(--tx);font:600 14px Inter,sans-serif;cursor:pointer;transition:background .15s}
+.tab:hover{background:var(--head)}.tab.on{background:var(--navy);color:#fff}[data-theme=dark] .tab.on{background:var(--blue)}
+.gbar{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:1.5rem}
+.gsearch{margin:0;flex:0 1 320px;min-width:220px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.gcard{background:var(--surf);border-radius:16px;padding:.75rem .75rem 1.1rem;box-shadow:var(--sh);transition:transform .2s}.gcard:hover{transform:translateY(-4px)}
+.gph{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:var(--head)}
+.gph img{width:100%;height:100%;object-fit:cover;object-position:center 20%;transition:transform .5s}.gcard:hover .gph img{transform:scale(1.05)}
+.gini{width:100%;height:100%;display:grid;place-items:center;font:700 64px 'Playfair Display',Georgia,serif;color:var(--navy);background:linear-gradient(135deg,#dbe7ff,#fff1c9)}
+.gbadge{position:absolute;left:.7rem;top:.7rem;background:rgba(255,255,255,.93);color:var(--navy);border-radius:99px;padding:.2rem .75rem;font:600 12px Inter,sans-serif}
+.gcard h3{margin:.9rem .25rem .15rem;font-size:18px}.gcard p{margin:0 .25rem;color:var(--tx2);font-size:14px}
+.rwrap{position:relative}.runner{display:flex;gap:1.25rem;overflow-x:auto;scrollbar-width:none;position:relative;padding:.5rem .25rem 1.25rem}.runner::-webkit-scrollbar{display:none}.runner .gcard{flex:0 0 min(300px,72vw)}
+.rnav{position:absolute;top:40%;z-index:3;width:44px;height:44px;border-radius:50%;background:var(--surf);box-shadow:var(--sh)}.rnav.l{left:-14px}.rnav.r{right:-14px}
+@media(max-width:700px){.rnav{display:none}}
+
