@@ -143,4 +143,11 @@ canvas{max-width:100%}.cv{position:relative;height:260px}
 .fc .cap{aspect-ratio:4/3}.nph{position:relative}.nc h3{margin:.3rem 0}
 @media(max-width:899px){.hero3{min-height:0;padding:4.5rem 0 8rem}.hdots{bottom:5.2rem}}
 @media(prefers-reduced-motion:reduce){.hs{transition:none;transform:none}.pulse{animation:none}}
+/* Galeri berjalan di Beranda + pengumuman */
+.runner .gal{flex:0 0 min(380px,82vw);aspect-ratio:4/3;padding:0;border:0;position:relative;overflow:hidden;cursor:zoom-in;background:var(--head);text-align:left;font:inherit;color:#fff}
+.gal img{width:100%;height:100%;object-fit:cover;transition:transform .5s}.gal:hover img{transform:scale(1.05)}
+.gcap{position:absolute;left:0;right:0;bottom:0;padding:2.8rem 1rem .9rem;background:linear-gradient(0deg,rgba(6,20,52,.88),transparent);display:flex;flex-direction:column;gap:.1rem}.gcap small{opacity:.85;font-size:12px}
+.pgm+.pgm{border-top:1px solid var(--bd);padding-top:.9rem}.eyb{display:block;letter-spacing:.1em;color:var(--blue);font:600 12px Inter,sans-serif;text-transform:uppercase;margin-bottom:.35rem}
 
+.sec.wrap{padding-left:1rem;padding-right:1rem}
+.nc{display:block;text-decoration:none;color:inherit}.nc h3{color:var(--tx)}.nc .mut{color:var(--tx2)}

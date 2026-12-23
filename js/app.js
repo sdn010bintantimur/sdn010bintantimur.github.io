@@ -101,6 +101,12 @@ function startHero() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const tm = setInterval(() => { if (!document.body.contains(el)) return clearInterval(tm); if (!hold && el.offsetParent) show(i + 1); }, 5500);
 }
+const rnav = (id, n, ic, lbl) => `<button class="ib rnav ${n < 0 ? 'l' : 'r'}" data-run="${n}" data-for="${id}" aria-label="${lbl}"><i data-lucide="${ic}"></i></button>`;
+const galeriRunner = d => {
+  const g = d.galeri.filter(x => x.foto_url); if (!g.length) return '';
+  const set = Array(Math.max(1, Math.ceil(6 / g.length))).fill(g).flat().map(x => `<button type="button" class="card pc gal" data-lb="${esc(x.foto_url)}" data-t="${esc(x.judul)}" aria-label="Perbesar foto ${esc(x.judul)}"><img src="${esc(x.foto_url)}" alt="${esc(x.judul)}" loading="lazy"><span class="gcap"><b>${esc(x.judul)}</b><small>${fmtD(x.tanggal_kegiatan)}</small></span></button>`).join('');
+  return `<section class="sec wrap"><span class="eyb">Dokumentasi Visual</span>${head('Galeri Kegiatan Sekolah', 'galeri')}<div class="rwrap">${rnav('grun', -1, 'chevron-left', 'Geser ke kiri')}<div class="runner" id="grun" tabindex="0" aria-label="Galeri foto kegiatan sekolah">${set}<span class="dup" aria-hidden="true" style="display:contents">${set}</span></div>${rnav('grun', 1, 'chevron-right', 'Geser ke kanan')}</div></section>`;
+};
 const GKAT = ['Pimpinan', 'Guru Mata Pelajaran', 'Staf Tata Usaha'];
 const isKS = g => /kepala sekolah/i.test(g.jabatan) && !/wakil/i.test(g.jabatan);
 const gkat = g => GKAT.includes(g.kategori) ? g.kategori : /kepala sekolah|wakil|pimpin/i.test(g.jabatan) ? 'Pimpinan' : /tata usaha|\btu\b|operator|staf|pustakawan|penjaga|satpam|kebersihan/i.test(g.jabatan) ? 'Staf Tata Usaha' : 'Guru Mata Pelajaran';
@@ -113,8 +119,8 @@ const runner = d => {
   return `<section class="sec wrap">${head('Guru & Staf Kami', 'guru')}<div class="rwrap"><button class="ib rnav l" data-run="-1" aria-label="Geser ke kiri"><i data-lucide="chevron-left"></i></button><div class="runner" id="runner" tabindex="0" aria-label="Daftar guru dan staf">${set}<span class="dup" aria-hidden="true" style="display:contents">${set}</span></div><button class="ib rnav r" data-run="1" aria-label="Geser ke kanan"><i data-lucide="chevron-right"></i></button></div></section>`;
 };
 /* Foto berjalan otomatis; berhenti saat disentuh/didekati kursor, tetap bisa digeser manual; hormati "kurangi gerakan" */
-function startRunner() {
-  const el = $('#runner'); if (!el || el.dataset.on) return; el.dataset.on = 1;
+function startRunner(el) {
+  if (!el || el.dataset.on) return; el.dataset.on = 1;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; let pause = false, last = 0, pos = el.scrollLeft, resume, lastSet = pos, until = 0;
   const hold = () => { pause = true; clearTimeout(resume); }, free = () => { clearTimeout(resume); resume = setTimeout(() => pause = false, 1500); };
   ['mouseenter', 'touchstart', 'focusin', 'wheel'].forEach(e => el.addEventListener(e, hold, { passive: true }));
@@ -141,14 +147,11 @@ V.home = () => {
   const st = [['users', 'Peserta Didik Aktif', fmtN(tot), 'pk'], ['graduation-cap', 'Guru & Tenaga Kependidikan', fmtN(d.guru.length), 'yl'], ['trophy', 'Ekstrakurikuler & Klub', fmtN(d.ekskul.length), 'gr']].concat(p.akreditasi ? [['award', 'Akreditasi Sekolah', esc(p.akreditasi), 'pu']] : []);
   return `<section class="hero3"><div class="hslides">${ph.map((u, i) => `<img class="hs${i ? '' : ' on'}" src="${esc(u)}" alt="Foto ${esc(p.nama_sekolah)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`).join('')}</div><div class="wrap"><div class="hcopy"><span class="hbadge"><i class="pulse"></i>${spmb ? 'SPMB ' + esc(spmb.periode) + ' Dibuka' : 'Website Resmi ' + esc(p.nama_sekolah)}</span><h1>Menumbuhkan Generasi <em>Cerdas</em>, <em>Berkarakter</em>, dan <em>Berprestasi</em></h1><p class="lead">${esc(p.visi)}</p><div class="row" style="margin-top:1.4rem"><a class="btn gold" href="#" data-go="spmb">Info SPMB</a><a class="btn glass" href="#" data-go="profil"><i data-lucide="school"></i>Profil Sekolah</a></div></div></div>${ph.length > 1 ? `<div class="hdots">${ph.map((_, i) => `<button type="button" class="hdot${i ? '' : ' on'}" data-hs="${i}" aria-label="Foto ${i + 1}"></button>`).join('')}</div>` : ''}</section>
   <div class="wrap"><div class="stats4">${st.map(s => `<div class="scard"><span class="sic ${s[3]}"><i data-lucide="${s[0]}"></i></span><div><b>${s[2]}</b><span>${s[1]}</span></div></div>`).join('')}</div></div>
-  ${sambutan(p)}${runner(d)}
-  <section class="sec wrap g2" style="align-items:center"><div class="stack"><span class="mut sm" style="letter-spacing:.1em;color:var(--blue)">TENTANG SEKOLAH</span><h2>Belajar, Bertumbuh, dan Berkarya</h2><p class="lead">${esc((p.sejarah || '').slice(0, 260))}</p><a class="btn gold" href="#" data-go="profil">Selengkapnya</a></div>
-  <div class="stack"><div class="card"><h3>Visi</h3><p class="sm mut">${esc(p.visi)}</p></div><div class="card"><h3>Misi</h3><p class="sm mut">${esc((p.misi || '').split('\n').slice(0, 3).join(' '))}</p></div><div class="card"><h3>Nilai</h3><p class="sm mut">Integritas, Gotong Royong, Kreativitas, dan Peduli Lingkungan.</p></div></div></section>
-  <section class="wrap">${head('Fasilitas Sekolah', 'fasilitas')}<div class="g4">${d.fasilitas.slice(0, 4).map(f => `<a href="#" class="card pc fc" data-go="fasilitas">${img(f.foto_url, f.nama, 'cap')}<div class="bodyc"><b>${esc(f.nama)}</b></div></a>`).join('') || empty()}</div>
-  <div style="height:2rem"></div>${head('Ekstrakurikuler', 'ekskul')}<div class="g5">${d.ekskul.slice(0, 5).map((e, i) => `<div class="chip ${PS[i % 4]}"><i data-lucide="sparkles"></i>${esc(e.nama)}</div>`).join('')}</div></section>
+  ${sambutan(p)}
+  <section class="sec wrap">${head('Berita & Artikel Terbaru', 'berita')}<div class="g3">${d.berita.slice(0, 3).map(ncard).join('') || empty()}</div></section>
+  <section class="wrap g2 eq"><div class="card"><h3>Pengumuman Resmi Sekolah</h3><div class="stack">${d.pengumuman.slice(0, 4).map(a => `<div class="pgm"><span class="bd">${esc(a.target)}</span> <span class="sm mut">${fmtD(a.tanggal)}</span><br><b>${esc(a.judul)}</b><p class="sm mut" style="margin:.2rem 0 0">${esc((a.isi || '').slice(0, 120))}${(a.isi || '').length > 120 ? '…' : ''}</p></div>`).join('') || '<p class="mut">Belum ada pengumuman.</p>'}</div></div><div class="card"><h3>Agenda Sekolah</h3><div class="stack">${d.agenda.slice(0, 4).map(a => `<div class="ni">${date3(a.tanggal)}<div><b>${esc(a.judul)}</b><br><span class="sm mut">${esc(a.keterangan)} • ${esc(a.lokasi)}</span></div></div>`).join('') || '<p class="mut">Belum ada.</p>'}</div></div></section>
+  ${galeriRunner(d)}${runner(d)}
   <section class="sec wrap">${head('Prestasi Terbaru', 'prestasi')}<div class="g3">${d.prestasi.slice(0, 3).map(prCard).join('') || empty()}</div></section>
-  <section class="wrap">${head('Berita Terbaru', 'berita')}<div class="g3">${d.berita.slice(0, 3).map(ncard).join('') || empty()}</div></section>
-  <section class="sec wrap g2 eq"><div class="card"><h3>Pengumuman</h3><div class="stack">${d.pengumuman.slice(0, 4).map(a => `<div><span class="bd">${esc(a.target)}</span> <span class="sm mut">${fmtD(a.tanggal)}</span><br><b>${esc(a.judul)}</b></div>`).join('') || '<p class="mut">Belum ada.</p>'}</div></div><div class="card"><h3>Agenda Sekolah</h3><div class="stack">${d.agenda.slice(0, 4).map(a => `<div class="ni">${date3(a.tanggal)}<div><b>${esc(a.judul)}</b><br><span class="sm mut">${esc(a.keterangan)} • ${esc(a.lokasi)}</span></div></div>`).join('') || '<p class="mut">Belum ada.</p>'}</div></div></section>
   <section class="band"><div class="wrap g4">${[[d.prestasi.length, 'Prestasi'], [d.stat.hari, 'Pengunjung Hari Ini'], [d.stat.bulan, 'Pengunjung Bulan Ini'], [d.stat.total, 'Total Pengunjung']].map(s => `<div><div class="num">${fmtN(s[0])}</div>${s[1]}</div>`).join('')}</div></section>
   ${spmb ? `<section class="sec wrap"><div class="cta"><div><span class="sm" style="color:var(--gold)">SPMB</span><h2>${esc(spmb.judul)}</h2><p style="margin:0">${esc(spmb.periode)}</p></div><a class="btn gold" href="#" data-go="spmb">Buka Halaman SPMB</a></div></section>` : ''}`;
 };
@@ -181,7 +184,7 @@ V.cek = () => page('Cek Status Pengaduan', 'Cek Status', 'Masukkan nomor referen
 V.login = () => page('Login Admin', 'Login', 'Masuk ke Panel Admin SIMAS dengan email terdaftar.', `<form id="lf" class="card" style="max-width:420px"><label class="fld">Email<input name="email" type="email" autocomplete="username" required></label><label class="fld">Kata Sandi<input name="pw" type="password" autocomplete="current-password" required></label><span class="err" id="lerr"></span><button class="btn navy block" id="lbtn">Masuk</button></form>`);
 
 const AFTER = {
-  home: () => { startRunner(); startHero(); },
+  home: () => { $$('.runner').forEach(startRunner); startHero(); },
   siswa: () => chart('c-siswa', { type: 'bar', data: { labels: S.d.ringkasan.map(r => 'Kelas ' + r.kelas), datasets: [{ label: 'Laki-laki', data: S.d.ringkasan.map(r => r.l), backgroundColor: NAVY }, { label: 'Perempuan', data: S.d.ringkasan.map(r => r.p), backgroundColor: GOLD }] }, options: { scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } } }),
   prestasi: () => { const ys = uniq(S.d.prestasi, 'tahun'), lv = ['Sekolah', 'Kecamatan', 'Kabupaten', 'Provinsi', 'Nasional'], col = ['#94a3b8', '#be185d', NAVY, BLUE, GOLD]; chart('c-prestasi', { type: 'bar', data: { labels: ys, datasets: lv.map((l, i) => ({ label: l, backgroundColor: col[i], data: ys.map(y => S.d.prestasi.filter(p => String(p.tahun) === String(y) && p.tingkat === l).length) })) }, options: { scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } } } }); }
 };
@@ -363,7 +366,7 @@ document.addEventListener('click', e => {
   if (c('[data-exp]')) return csv(S.av, S.A.data[S.av], shown(S.av));
   if (c('[data-imp]')) return importModal();
   if ((x = c('[data-tab]'))) { $$('.tab').forEach(b => b.classList.toggle('on', b === x)); $('#f-guru').value = x.dataset.tab; return flt('guru'); }
-  if ((x = c('[data-run]'))) { const r = $('#runner'); if (r) { r.dispatchEvent(new Event('nudge')); r.scrollBy({ left: +x.dataset.run * 320, behavior: 'smooth' }); } return; }
+  if ((x = c('[data-run]'))) { const r = $('#' + (x.dataset.for || 'runner')); if (r) { r.dispatchEvent(new Event('nudge')); r.scrollBy({ left: +x.dataset.run * 320, behavior: 'smooth' }); } return; }
   if ((x = c('[data-hs]'))) { const h = $('.hero3'); if (h && h._show) h._show(+x.dataset.hs); return; }
   if ((x = c('[data-more]'))) { const s = $('#sbt'); s.classList.toggle('open'); x.textContent = s.classList.contains('open') ? 'Tutup' : 'Baca selengkapnya'; return; }
   if ((x = c('[data-wa]'))) return waReply(x.dataset.wa);
