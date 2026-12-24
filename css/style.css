@@ -171,3 +171,10 @@ canvas{max-width:100%}.cv{position:relative;height:260px}
 
 .hero3 .hcopy{max-width:920px}.hero3 h1{font-size:clamp(32px,5vw,60px)}
 @media(max-width:800px){.hs-i:last-child:nth-child(odd){grid-column:1/-1}}
+/* Layout lebar penuh: isi halaman mengikuti lebar layar, hanya diberi jarak tepi proporsional */
+:root{--gut:clamp(1rem,4vw,4.5rem)}
+.wrap{max-width:2000px;padding-left:var(--gut);padding-right:var(--gut)}
+.sec.wrap{padding-left:var(--gut);padding-right:var(--gut)}
+.hstats{max-width:none}
+@media(min-width:1500px){.runner .gal{flex-basis:440px}.runner .gcard{flex-basis:340px}.hero3 .hcopy{max-width:1000px}}
+.sbt .txt{max-width:92ch}
