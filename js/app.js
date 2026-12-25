@@ -30,7 +30,7 @@ function toast(t, m, type) {
 function modal(t, h) { $('#mt').textContent = t; $('#mb').innerHTML = h; $('#modal').hidden = false; icons(); const f = $('#mb input,#mb select,#mb textarea,#mb button'); f && f.focus(); }
 function closeModal() { $('#modal').hidden = true; $('#mb').innerHTML = ''; }
 function ask(msg, cb) { modal('Konfirmasi', `<p>${esc(msg)}</p><div class="row end"><button class="btn out" data-close>Batal</button><button class="btn navy" id="yes">Ya, lanjutkan</button></div>`); $('#yes').onclick = () => { closeModal(); cb(); }; }
-function chart(id, cfg) { const c = document.getElementById(id); if (!c || !window.Chart) return; S.charts[id] && S.charts[id].destroy(); cfg.options = Object.assign({ responsive: true, maintainAspectRatio: false }, cfg.options); S.charts[id] = new Chart(c, cfg); }
+function chart(id, cfg) { const c = document.getElementById(id); if (!c || !window.Chart) return; Chart.defaults.font.family = "'Plus Jakarta Sans',system-ui,sans-serif"; S.charts[id] && S.charts[id].destroy(); cfg.options = Object.assign({ responsive: true, maintainAspectRatio: false }, cfg.options); S.charts[id] = new Chart(c, cfg); }
 function csv(name, rows, cols) {
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
   const t = '\ufeff' + [cols.map(q).join(',')].concat(rows.map(r => cols.map(c => q(r[c])).join(','))).join('\n');
