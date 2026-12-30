@@ -181,3 +181,21 @@ canvas{max-width:100%}.cv{position:relative;height:260px}
 /* tombol & isian bawaan browser ikut font situs */
 button,input,select,textarea,optgroup{font-family:inherit}
 input[type=file]::file-selector-button{font-family:inherit}
+/* Tema situs publik: gelap + oranye (admin tetap memakai tema lama) */
+html[data-accent=orange]{--gold:#ff7a1a;--gold-h:#e8650a;--blue:#c2500a}
+html[data-accent=orange][data-theme=dark]{--bg:#060d1b;--surf:#0d1a30;--surf-rgb:13,26,48;--bg-rgb:6,13,27;--head:#14233f;--bd:rgba(255,255,255,.1);--tx:#f4f7fc;--tx2:#a9b6cd;--blue:#ff9a4d;--navy:#0b1a33;--navy-d:#050b17;--sh:0 16px 36px -14px rgba(0,0,0,.65)}
+html[data-accent=orange][data-theme=dark] body{background:radial-gradient(900px 520px at 88% 6%,rgba(255,122,26,.16),transparent 60%),radial-gradient(800px 520px at -5% 38%,rgba(255,122,26,.09),transparent 60%),var(--bg)}
+html[data-accent=orange][data-theme=dark] :is(.card,.gcard,.sbt,.scard){background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px)}
+html[data-accent=orange] .hero3::before{background:linear-gradient(90deg,rgba(5,11,23,.94) 0%,rgba(8,20,44,.72) 48%,rgba(8,20,44,.25) 100%),linear-gradient(0deg,rgba(5,11,23,.7),transparent 38%)}
+.hero3 .hcopy{margin:0;text-align:left;max-width:720px}.hero3 .row{justify-content:flex-start;align-items:center}.hero3 .htag{margin:0 0 1.6rem}
+.hpill{display:inline-flex;align-items:center;gap:.6rem;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);border-radius:99px;padding:.4rem 1rem;font:600 13px 'Plus Jakarta Sans',system-ui,sans-serif;margin-bottom:1.1rem}.hpill i{width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.hplay{display:inline-flex;align-items:center;gap:.7rem;color:#fff;text-decoration:none;font-weight:600;font-size:14px}.hplay span{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5);transition:background .2s}.hplay:hover span{background:rgba(255,255,255,.15)}.hplay svg{width:18px;height:18px}
+.harc{position:absolute;z-index:1;right:-7%;top:8%;width:min(46vw,640px);aspect-ratio:1;border-radius:50%;border:clamp(22px,3.2vw,44px) solid var(--gold);border-left-color:transparent;border-bottom-color:transparent;transform:rotate(-12deg);filter:drop-shadow(0 0 28px rgba(255,122,26,.55));opacity:.9;pointer-events:none}@media(max-width:899px){.harc{display:none}}
+.svc{display:grid;grid-template-columns:1.1fr repeat(4,minmax(0,1fr));gap:1rem;align-items:stretch;padding:1.25rem;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--bd);box-shadow:var(--sh)}
+.svc-h{align-self:center;padding:.5rem .75rem}.svc-h h2{font-size:clamp(24px,2.6vw,34px)}
+.svc-i{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.45rem;padding:1.4rem 1rem;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--bd);text-decoration:none;color:var(--tx);transition:transform .2s,border-color .2s}.svc-i:hover{transform:translateY(-4px);border-color:var(--gold)}
+.svc-i b{font-size:16px}.svc-i span{font-size:13px;color:var(--tx2)}.sico{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;color:var(--gold);background:rgba(255,122,26,.13)}.sico svg{width:26px;height:26px}
+@media(max-width:1100px){.svc{grid-template-columns:repeat(2,minmax(0,1fr))}.svc-h{grid-column:1/-1}}@media(max-width:560px){.svc{grid-template-columns:1fr}}
+.fbadge{position:absolute;left:-12px;bottom:-14px;z-index:2;display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem;border-radius:16px;background:rgba(11,23,48,.94);color:#fff;border:1px solid rgba(255,255,255,.14);box-shadow:var(--sh)}.fbadge svg{width:24px;height:24px;color:var(--gold);fill:var(--gold)}.fbadge b{font-size:24px;line-height:1}.fbadge small{display:block;font-size:11px;opacity:.8}
+html[data-accent=orange] .cta{background:linear-gradient(115deg,#ff7a1a 0%,#ff9a3d 60%,#ffb36b 100%);color:#13203A}html[data-accent=orange] .cta h2{color:#13203A}html[data-accent=orange] .cta .sm{color:#13203A!important;opacity:.8}html[data-accent=orange] .cta .btn.gold{background:#0b1730;color:#fff}
+

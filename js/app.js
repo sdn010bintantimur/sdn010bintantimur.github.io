@@ -40,7 +40,14 @@ function copyText(t) { try { navigator.clipboard.writeText(t).then(() => toast('
 
 /* ===== Tema ===== */
 function setTheme(t) { document.documentElement.dataset.theme = t; try { localStorage.setItem('simas_theme', t); } catch (e) {} }
-try { setTheme(localStorage.getItem('simas_theme') || 'light'); } catch (e) {}
+/* Situs publik: gelap + oranye (bisa diganti terang); Panel Admin memakai tema lamanya */
+function pubMode(on) {
+  const h = document.documentElement; let t;
+  try { t = on ? localStorage.getItem('simas_pubtheme') || 'dark' : localStorage.getItem('simas_theme') || 'light'; } catch (e) { t = on ? 'dark' : 'light'; }
+  if (on) h.dataset.accent = 'orange'; else delete h.dataset.accent;
+  h.dataset.theme = t;
+}
+pubMode(true);
 
 /* ===== Router SPA (0 ms, tanpa google.script.run) ===== */
 const NAV = [['home', 'Beranda'], ['profil', 'Profil'], ['Akademik', [['guru', 'Guru & Staf'], ['siswa', 'Data Siswa'], ['alumni', 'Alumni'], ['prestasi', 'Prestasi']]], ['Kegiatan', [['ekskul', 'Ekstrakurikuler'], ['fasilitas', 'Fasilitas'], ['galeri', 'Galeri']]], ['Informasi', [['berita', 'Berita'], ['dokumen', 'Dokumen']]], ['kontak', 'Kontak']];
@@ -70,7 +77,7 @@ function chrome() {
   <nav class="nav" aria-label="Navigasi utama"><div class="wrap nv"><a href="#" class="brand" data-go="home"><span class="logo">${p.logo_url ? `<img src="${esc(p.logo_url)}" alt="Logo" width="40" height="40">` : LOGO}</span><span>${esc(p.nama_sekolah)}</span></a>
   <button class="ib burger" data-burger aria-label="Buka menu"><i data-lucide="menu"></i></button>
   <ul class="menu" id="menu">${NAV.map(n => Array.isArray(n[1]) ? `<li><a href="#" data-grp="${n[0]}">${n[0]}</a><div class="dd">${n[1].map(c => `<a href="#" data-go="${c[0]}">${c[1]}</a>`).join('')}</div></li>` : `<li><a href="#" data-go="${n[0]}">${n[1]}</a></li>`).join('')}</ul>
-  <a class="btn gold" href="#" data-go="spmb">SPMB</a></div></nav>`;
+  <button type="button" class="ib" data-pubtheme aria-label="Ganti tema terang atau gelap" style="color:#fff"><i data-lucide="sun-moon"></i></button><a class="btn gold" href="#" data-go="spmb">SPMB <i data-lucide="arrow-right"></i></a></div></nav>`;
   $('#foot').innerHTML = `<div class="wrap g4" style="padding-bottom:1rem"><div><h3>${esc(p.nama_sekolah)}</h3><p class="sm">${esc(p.alamat)}</p></div>
   <div><h3>Tautan Cepat</h3>${[['home', 'Beranda'], ['profil', 'Profil'], ['guru', 'Akademik'], ['berita', 'Informasi'], ['kontak', 'Kontak'], ['cek', 'Cek Status Pengaduan'], ['spmb', 'SPMB']].map(l => `<a href="#" data-go="${l[0]}">${l[1]}</a>`).join('')}</div>
   <div><h3>Hubungi Kami</h3><p class="sm">${esc(p.kontak)}<br>${esc(p.email)}<br>${esc(p.jam_layanan)}</p></div>
@@ -92,6 +99,8 @@ const mapEl = u => u && /\/embed/.test(u) ? `<iframe src="${esc(u)}" title="Peta
 /* ===== Halaman publik ===== */
 /* Foto slider hero: Galeri yang bertanda "Tampilkan di Slider Beranda = Ya"; bila tak ada yang ditandai, 10 foto terbaru */
 const heroPhotos = d => { const g = d.galeri.filter(x => x.foto_url), pk = g.filter(x => x.tampil_hero === 'Ya'); return (pk.length ? pk : g.length ? g : d.fasilitas.filter(x => x.foto_url)).slice(0, 10).map(x => x.foto_url); };
+const SVC = [['graduation-cap', 'Profil & Akademik', 'Visi, misi, sejarah, dan data guru.', 'profil'], ['trophy', 'Prestasi & Ekskul', 'Capaian siswa dan kegiatan pengembangan bakat.', 'prestasi'], ['building-2', 'Fasilitas Sekolah', 'Sarana belajar yang aman dan nyaman.', 'fasilitas'], ['message-square', 'Pengaduan & SPMB', 'Sampaikan pertanyaan dan cek informasi SPMB.', 'kontak']];
+const svcSec = () => `<section class="sec wrap"><div class="svc"><div class="svc-h"><span class="eyb">Layanan Sekolah</span><h2>Apa yang Kami Tawarkan</h2><p class="sm mut">Informasi dan layanan sekolah dalam satu tempat untuk orang tua dan masyarakat.</p></div>${SVC.map(x => `<a href="#" class="svc-i" data-go="${x[3]}"><span class="sico"><i data-lucide="${x[0]}"></i></span><b>${x[1]}</b><span>${x[2]}</span></a>`).join('')}</div></section>`;
 const ncard = b => `<a href="#" class="card pc nc" data-go="bd" data-arg="${esc(b.id)}"><div class="nph">${img(b.foto_url, b.judul, 'cap')}<span class="gbadge">${esc(b.kategori || 'Berita')}</span></div><div class="bodyc"><div class="sm mut">${fmtD(b.tanggal)}</div><h3>${esc(b.judul)}</h3><p class="sm mut" style="margin:0">${esc(b.ringkasan)}</p></div></a>`;
 /* Slider hero: ganti foto otomatis dengan efek zoom halus; berhenti saat kursor di atas hero */
 function startHero() {
@@ -141,14 +150,15 @@ function startRunner(el) {
 const sambutan = p => {
   if (!p.sambutan) return '';
   const long = String(p.sambutan).length > 650;
-  return `<section class="sec wrap"><div class="sbt"><div class="foto">${img(p.foto_kepsek_url, 'Foto ' + (p.kepala_sekolah || 'Kepala Sekolah'))}</div><div><span class="eb">Sambutan Kepala Sekolah</span><h2>${esc(p.judul_sambutan || 'Selamat Datang di ' + p.nama_sekolah)}</h2><i class="ul"></i><div class="txt${long ? '' : ' open'}" id="sbt">${esc(p.sambutan)}</div>${long ? '<button type="button" class="btn out" data-more style="margin-top:.75rem">Baca selengkapnya</button>' : ''}${p.kepala_sekolah ? `<p class="nm">${esc(p.kepala_sekolah)}</p>` : ''}<p class="mut sm" style="margin:0">Kepala ${esc(p.nama_sekolah)}</p><div class="row" style="margin-top:1.1rem"><a class="btn blue" href="#" data-go="profil">Selengkapnya Tentang Kami <i data-lucide="arrow-right"></i></a><a class="btn out" href="#" data-go="guru">Lihat Direktori Guru</a></div></div></div></section>`;
+  return `<section class="sec wrap"><div class="sbt"><div class="foto">${img(p.foto_kepsek_url, 'Foto ' + (p.kepala_sekolah || 'Kepala Sekolah'))}${p.akreditasi ? `<div class="fbadge"><i data-lucide="star"></i><div><b>${esc(p.akreditasi)}</b><small>Akreditasi</small></div></div>` : ''}</div><div><span class="eb">Sambutan Kepala Sekolah</span><h2>${esc(p.judul_sambutan || 'Selamat Datang di ' + p.nama_sekolah)}</h2><i class="ul"></i><div class="txt${long ? '' : ' open'}" id="sbt">${esc(p.sambutan)}</div>${long ? '<button type="button" class="btn out" data-more style="margin-top:.75rem">Baca selengkapnya</button>' : ''}${p.kepala_sekolah ? `<p class="nm">${esc(p.kepala_sekolah)}</p>` : ''}<p class="mut sm" style="margin:0">Kepala ${esc(p.nama_sekolah)}</p><div class="row" style="margin-top:1.1rem"><a class="btn blue" href="#" data-go="profil">Selengkapnya Tentang Kami <i data-lucide="arrow-right"></i></a><a class="btn out" href="#" data-go="guru">Lihat Direktori Guru</a></div></div></div></section>`;
 };
 V.home = () => {
   const d = S.d, p = d.profil, tot = d.ringkasan.reduce((a, r) => a + r.total, 0), spmb = d.spmb[0];
   const ph = heroPhotos(d), n0 = d.pengumuman[0], noteOff = (() => { try { return sessionStorage.simas_note === '1'; } catch (e) { return false; } })();
   const st = [['Jumlah Siswa', fmtN(tot)], ['Jumlah Guru', fmtN(d.guru.length)], ['Ekstrakurikuler', fmtN(d.ekskul.length)], ['Prestasi', fmtN(d.prestasi.length)]].concat(p.akreditasi ? [['Akreditasi', esc(p.akreditasi)]] : []);
-  return `<section class="hero3"><div class="hslides">${ph.map((u, i) => `<img class="hs${i ? '' : ' on'}" src="${esc(u)}" alt="Foto ${esc(p.nama_sekolah)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`).join('')}</div>${n0 && !noteOff ? `<div class="hnote" id="hnote"><i data-lucide="megaphone"></i><span>${esc(n0.judul)}. <a href="#" data-scroll="pengumuman">Selengkapnya klik di sini</a></span><button type="button" class="hx" data-closenote aria-label="Tutup pengumuman"><i data-lucide="x"></i></button></div>` : ''}<div class="wrap"><div class="hcopy"><p class="hwel">Selamat Datang di Website</p><h1>${esc(p.nama_sekolah)}</h1><p class="htag">${esc(p.tagline || 'Mari bertumbuh, belajar, dan berprestasi bersama.')}</p><div class="row"><a class="btn gold" href="#" data-go="spmb">Info SPMB</a><a class="btn glass" href="#" data-go="profil"><i data-lucide="school"></i>Profil Sekolah</a></div></div></div>${ph.length > 1 ? `<div class="hdots">${ph.map((_, i) => `<button type="button" class="hdot${i ? '' : ' on'}" data-hs="${i}" aria-label="Foto ${i + 1}"></button>`).join('')}</div>` : ''}</section>
+  return `<section class="hero3"><i class="harc"></i><div class="hslides">${ph.map((u, i) => `<img class="hs${i ? '' : ' on'}" src="${esc(u)}" alt="Foto ${esc(p.nama_sekolah)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`).join('')}</div>${n0 && !noteOff ? `<div class="hnote" id="hnote"><i data-lucide="megaphone"></i><span>${esc(n0.judul)}. <a href="#" data-scroll="pengumuman">Selengkapnya klik di sini</a></span><button type="button" class="hx" data-closenote aria-label="Tutup pengumuman"><i data-lucide="x"></i></button></div>` : ''}<div class="wrap"><div class="hcopy"><span class="hpill">Cerdas <i></i> Berkarakter <i></i> Berprestasi</span><h1>Selamat Datang di Website <em>${esc(p.nama_sekolah)}</em></h1><p class="htag">${esc(p.tagline || 'Mari bertumbuh, belajar, dan berprestasi bersama.')}</p><div class="row"><a class="btn gold" href="#" data-go="spmb">Info SPMB <i data-lucide="arrow-right"></i></a><a class="hplay" href="#" data-go="profil"><span><i data-lucide="play"></i></span>Profil Sekolah</a></div></div></div>${ph.length > 1 ? `<div class="hdots">${ph.map((_, i) => `<button type="button" class="hdot${i ? '' : ' on'}" data-hs="${i}" aria-label="Foto ${i + 1}"></button>`).join('')}</div>` : ''}</section>
   <div class="wrap"><div class="hstats"><div class="hs-items">${st.map(s => `<div class="hs-i"><b>${s[1]}</b><span>${s[0]}</span></div>`).join('')}</div><div class="hs-title">Sekolah Dalam Angka</div></div></div>
+  ${svcSec()}
   ${sambutan(p)}
   <section class="sec wrap">${head('Berita & Artikel Terbaru', 'berita')}<div class="g3">${d.berita.slice(0, 3).map(ncard).join('') || empty()}</div></section>
   <section class="wrap g2 eq"><div class="card" id="pengumuman"><h3>Pengumuman Resmi Sekolah</h3><div class="stack">${d.pengumuman.slice(0, 4).map(a => `<div class="pgm"><span class="bd">${esc(a.target)}</span> <span class="sm mut">${fmtD(a.tanggal)}</span><br><b>${esc(a.judul)}</b><p class="sm mut" style="margin:.2rem 0 0">${esc((a.isi || '').slice(0, 120))}${(a.isi || '').length > 120 ? '…' : ''}</p></div>`).join('') || '<p class="mut">Belum ada pengumuman.</p>'}</div></div><div class="card"><h3>Agenda Sekolah</h3><div class="stack">${d.agenda.slice(0, 4).map(a => `<div class="ni">${date3(a.tanggal)}<div><b>${esc(a.judul)}</b><br><span class="sm mut">${esc(a.keterangan)} • ${esc(a.lokasi)}</span></div></div>`).join('') || '<p class="mut">Belum ada.</p>'}</div></div></section>
@@ -242,6 +252,7 @@ const FOLDER = { Berita: 'Foto Berita', Galeri: 'Galeri', GuruStaf: 'Foto Guru',
 const LBLX = { tagline: 'Tagline Beranda (di bawah nama sekolah)', tampil_hero: 'Tampilkan di Slider Beranda', akreditasi: 'Akreditasi Sekolah (mis. A, B, C)', judul_sambutan: 'Judul Sambutan (opsional)', foto_url: 'Foto', kepala_sekolah: 'Nama Kepala Sekolah', foto_kepsek_url: 'Foto Kepala Sekolah', sambutan: 'Sambutan Kepala Sekolah', logo_url: 'Logo Sekolah', peta_url: 'Peta (URL sematan Google Maps)', npsn: 'NPSN' };
 const lbl = c => LBLX[c] || c.replace(/_/g, ' ').replace(/\b\w/g, x => x.toUpperCase());
 function admEnter() {
+  pubMode(false);
   $('#pub').hidden = true; $('#adm').hidden = false; $('#who').textContent = S.user.nama + ' • ' + S.user.peran;
   $('#side').innerHTML = `<div class="sb"><span class="logo">${LOGO}</span><div><b>SIMAS</b><small>SDN 010 Bintan Timur</small></div></div><nav>${MENU.filter(m => m[0] === 'dash' || S.A.data[m[0]]).map(m => `<a href="#" data-a="${m[0]}"><i data-lucide="${m[2]}"></i>${m[1]}</a>`).join('')}</nav><div class="sf"><a href="#" data-pubview><i data-lucide="globe"></i>Lihat Website Publik</a><a href="#" data-logout><i data-lucide="log-out"></i>Keluar</a></div>`;
   admGo('dash');
@@ -342,7 +353,7 @@ function upload(inp) {
   const done = () => { t.disabled = false; if (sb) { sb.disabled = false; sb.textContent = 'Simpan'; } };
   compress(f).then(c => run('uploadFile', S.tok, inp.dataset.f, c.url, f.name, c.mime)).then(r => { done(); if (!r.success) return toast('Gagal Unggah', r.message, 'err'); t.value = r.data.url; toast('Berhasil', 'Berkas terunggah. Sekarang klik Simpan.'); }).catch(e => { done(); toast('Gagal Unggah', e.message, 'err'); });
 }
-function logout() { if (S.tok) run('logout', S.tok).catch(() => {}); S.tok = null; S.A = null; S.user = null; $('#adm').hidden = true; $('#pub').hidden = false; go('home'); }
+function logout() { if (S.tok) run('logout', S.tok).catch(() => {}); S.tok = null; S.A = null; S.user = null; $('#adm').hidden = true; $('#pub').hidden = false; pubMode(true); go('home'); }
 
 /* ===== Event global (delegasi) ===== */
 document.addEventListener('click', e => {
@@ -351,6 +362,7 @@ document.addEventListener('click', e => {
   if ((x = c('[data-go]'))) { e.preventDefault(); return go(x.dataset.go, x.dataset.arg); }
   if (c('[data-burger]')) return $('#menu').classList.toggle('open');
   if ((x = c('[data-grp]'))) { e.preventDefault(); return; }
+  if (c('[data-pubtheme]')) { const h = document.documentElement, n = h.dataset.theme === 'dark' ? 'light' : 'dark'; h.dataset.theme = n; try { localStorage.setItem('simas_pubtheme', n); } catch (er) {} return; }
   if (c('[data-theme-toggle]')) return setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   if (c('[data-close]') || t.id === 'modal') return closeModal();
   if ((x = c('[data-copy]'))) return copyText(x.dataset.copy);
@@ -359,7 +371,7 @@ document.addEventListener('click', e => {
   if (c('[data-exps]')) return csv('ringkasan-siswa', S.d.ringkasan, ['kelas', 'l', 'p', 'total']);
   if ((x = c('[data-a]'))) { e.preventDefault(); return admGo(x.dataset.a); }
   if (c('[data-aside]')) return $('#adm').classList.toggle('open');
-  if (c('[data-pubview]')) { e.preventDefault(); $('#adm').hidden = true; $('#pub').hidden = false; return go('home'); }
+  if (c('[data-pubview]')) { e.preventDefault(); $('#adm').hidden = true; $('#pub').hidden = false; pubMode(true); return go('home'); }
   if (c('[data-logout]')) { e.preventDefault(); return logout(); }
   if (c('[data-add]')) return form(S.av);
   if ((x = c('[data-edit]'))) return form(S.av, x.dataset.edit);
